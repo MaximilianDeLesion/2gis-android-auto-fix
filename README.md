@@ -2,9 +2,13 @@
 
 Простой скрипт без **root**, который возвращает отображение **2ГИС** в **Android Auto**, если приложение установлено из Galaxy Store, RuStore, AppGallery или через APK.
 
+> **Важно (проверено на реальной машине, Android 17 / Android Auto 18.2):**
+> - **Самый надёжный способ без костылей:** добавить второй (российский) аккаунт Google в Google Play и переустановить 2ГИС с него — после этого 2ГИС стабильно появляется и работает в Android Auto.
+> - **Статус скрипта ниже (`adb install -r -i com.android.vending`):** экспериментальный / запасной вариант. В эмуляторе **Desktop Head Unit (DHU)** 2ГИС запускается нормально, но в **реальной машине** поведение нестабильное: при первом подключении он может запуститься без иконки в меню приложений, а при следующем подключении перестать запускаться (валидатор `CAR.VALIDATOR` в Android Auto 18.x проверяет не только `installerPackageName`, но и внутренний сервис `isPackageInstalledByPlayCheck`).
+
 ## В чём проблема?
 
-2ГИС удалён из Google Play глобально в мае 2023 года. При установке из сторонних магазинов Android записывает в метаданные пакета установщик вроде `com.sec.android.app.samsungapps` (Galaxy Store) или `ru.vk.store` (RuStore).
+2ГИС может быть недоступен в Google Play для части аккаунтов/регионов (изначально удалялся из Google Play в мае 2023 года). При установке из сторонних магазинов Android записывает в метаданные пакета установщик вроде `com.sec.android.app.samsungapps` (Galaxy Store) или `ru.vk.store` (RuStore).
 
 Android Auto проверяет поле `installerPackageName` и скрывает навигационные приложения, установленные не из Google Play (`com.android.vending`). Из-за этого:
 - переустановка 2ГИС, очистка кэша/данных и перезагрузка не помогают;
@@ -94,7 +98,11 @@ installerPackageName=com.android.vending
 
 ## English summary
 
-2GIS was removed from Google Play globally in May 2023. When installed from Galaxy Store, RuStore, or other third-party stores, Android Auto may hide it because `installerPackageName` is not `com.android.vending`.
+> **Update (tested on a real car, Android 17 / Android Auto 18.2):**
+> - **Most reliable solution:** install 2GIS from Google Play using a Russian Google account (adding a secondary account works without changing your main account).
+> - **ADB script status:** experimental fallback. While `adb install -r -i com.android.vending` works in Desktop Head Unit (DHU), real-car behavior on Android Auto 18.x is inconsistent (the app may auto-launch once without appearing in the app list, then stop launching on the next connection), because `CAR.VALIDATOR` also performs an `isPackageInstalledByPlayCheck` verification.
+
+When 2GIS is installed from Galaxy Store, RuStore, or other third-party stores, Android Auto may hide it because `installerPackageName` is not `com.android.vending`.
 
 These scripts (`fix-2gis.bat` / `fix-2gis.ps1` / `fix-2gis.sh`) pull the **already installed** 2GIS APK from your phone via `adb` and reinstall it in place with `-r -i com.android.vending`, preserving all user data and offline maps. No root required, no third-party APKs downloaded.
 
